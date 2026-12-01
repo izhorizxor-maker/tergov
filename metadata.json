@@ -1,0 +1,6 @@
+{
+  "name": "AI Tergovchi Yordamchisi",
+  "description": "Sun’iy intellekt asosida ishlaydigan ko‘p tilli tergov jarayonlarini avtomatlashtirish platformasi",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

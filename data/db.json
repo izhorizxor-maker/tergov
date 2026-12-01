@@ -1,0 +1,152 @@
+{
+  "users": [
+    {
+      "id": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "username": "AndijonIIV",
+      "fullName": "Ilhomjonov Izhoriddin Ikromjonovch",
+      "rankOrTitle": "Palkovnik",
+      "departmentId": "dept-general",
+      "role": "admin",
+      "passwordHash": "9b685bdb47e8a016e1f66c826b1190a3:e2c96696d4a2e561ecf557ca840bc32396f4d1944fea3eeba166064ff1ef17f6e44af6aa1c278e1429b54a266e815c7382a9d5b90f08b7fe0aba5ba96a538bfa",
+      "twoFactorEnabled": false,
+      "blocked": false,
+      "createdAt": "2026-11-30T13:12:38.225Z",
+      "lastLoginAt": "2026-11-30T15:13:19.267Z",
+      "permissions": {
+        "canCreateInterrogation": true,
+        "canExportDocuments": true,
+        "canAccessAllDepartmentCases": true
+      }
+    }
+  ],
+  "departments": [
+    {
+      "id": "dept-general",
+      "code": "TB-01",
+      "name": {
+        "uz": "Umumiy tergov boshqarmasi",
+        "ru": "Главное следственное управление",
+        "en": "General Investigation Directorate"
+      }
+    },
+    {
+      "id": "dept-economic",
+      "code": "IB-02",
+      "name": {
+        "uz": "Iqtisodiy jinoyatlarga qarshi kurashish bo‘limi",
+        "ru": "Отдел по борьбе с экономическими преступлениями",
+        "en": "Economic Crimes Division"
+      }
+    },
+    {
+      "id": "dept-cyber",
+      "code": "KB-03",
+      "name": {
+        "uz": "Kiberjinoyatlarni tergov qilish bo‘limi",
+        "ru": "Отдел по расследованию киберпреступлений",
+        "en": "Cybercrime Investigation Unit"
+      }
+    }
+  ],
+  "interrogations": [
+    {
+      "id": "int-9910f7f7-bc15-40c1-af1e-b11e6019232e",
+      "caseNumber": "dfvbb",
+      "investigativeBody": "Umumiy tergov boshqarmasi",
+      "departmentId": "dept-general",
+      "location": "Tergov xonasi №1",
+      "investigatorId": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "investigatorName": "Ilhomjonov Izhoriddin Ikromjonovch",
+      "investigatorRank": "Palkovnik",
+      "subjectFullName": "Anvarjonbov Ququruz",
+      "subjectRole": "witness",
+      "subjectIdentifier": "",
+      "subjectAddress": "",
+      "speechLanguageMode": "mixed",
+      "targetTranslationLanguage": "uz",
+      "status": "draft",
+      "startedAt": "2026-11-30T13:17:14.294Z",
+      "durationSec": 0,
+      "utterances": [],
+      "audioRecords": [],
+      "analysis": null,
+      "protocol": {
+        "investigativeBody": "Umumiy tergov boshqarmasi",
+        "caseNumber": "dfvbb",
+        "interrogationDate": "2026-11-30",
+        "startTime": "13:17",
+        "endTime": "",
+        "location": "Tergov xonasi №1",
+        "investigatorInfo": "Ilhomjonov Izhoriddin Ikromjonovch (Palkovnik)",
+        "subjectInfo": "Anvarjonbov Ququruz — Guvoh",
+        "proceduralNotes": "",
+        "draftStatus": "draft",
+        "revisions": []
+      },
+      "createdAt": "2026-11-30T13:17:14.294Z",
+      "updatedAt": "2026-11-30T13:17:14.294Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud-ca093ebf-ebf3-404a-88a5-b1ce0ba923f5",
+      "timestamp": "2026-11-30T15:13:19.268Z",
+      "userId": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "username": "AndijonIIV",
+      "userRole": "admin",
+      "action": "LOGIN_SUCCESS",
+      "targetType": "auth",
+      "detail": "User signed in with password."
+    },
+    {
+      "id": "aud-5ae6a42e-9102-4ad4-95fa-f47e1dfb4b73",
+      "timestamp": "2026-11-30T15:12:58.731Z",
+      "userId": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "username": "AndijonIIV",
+      "userRole": "admin",
+      "action": "LOGIN_SUCCESS",
+      "targetType": "auth",
+      "detail": "User signed in with password."
+    },
+    {
+      "id": "aud-5206b03c-0052-4208-aa1b-b835a820a9b9",
+      "timestamp": "2026-11-30T14:37:31.370Z",
+      "userId": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "username": "AndijonIIV",
+      "userRole": "admin",
+      "action": "LOGIN_SUCCESS",
+      "targetType": "auth",
+      "detail": "User signed in with password."
+    },
+    {
+      "id": "aud-e1d4fbed-9d51-48e6-8941-500f2d73dbc2",
+      "timestamp": "2026-11-30T13:17:14.295Z",
+      "userId": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "username": "AndijonIIV",
+      "userRole": "admin",
+      "action": "CREATE_INTERROGATION",
+      "targetType": "interrogation",
+      "targetId": "int-9910f7f7-bc15-40c1-af1e-b11e6019232e",
+      "detail": "Created interrogation case dfvbb"
+    },
+    {
+      "id": "aud-91e7c611-110f-4ea7-be8e-7c1ebb1c8066",
+      "timestamp": "2026-11-30T13:12:38.226Z",
+      "userId": "usr-770da60a-0123-4e87-b557-2627b65f00b6",
+      "username": "AndijonIIV",
+      "userRole": "admin",
+      "action": "ADMIN_BOOTSTRAP",
+      "targetType": "auth",
+      "detail": "Initial administrator account claimed."
+    }
+  ],
+  "technicalErrors": [],
+  "settings": {
+    "enforceTwoFactor": false,
+    "allowAdminCaseAccess": false,
+    "defaultSpeechMode": "mixed",
+    "defaultTranslationLanguage": "uz",
+    "audioEncryptionEnabled": true,
+    "retentionDays": 365
+  }
+}
