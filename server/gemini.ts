@@ -1,6 +1,7 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import {
   AiAnalysisResult,
+  LiveAdviceResult,
   SpeakerRole,
   SpeechLanguage,
   UiLanguage,
@@ -20,6 +21,24 @@ function getAiClient(): GoogleGenAI {
       },
     },
   });
+}
+
+async function callWithRetry<T>(fn: () => Promise<T>, attempts = 2): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransient = msg.includes('503') || msg.includes('UNAVAILABLE') || msg.includes('429');
+      if (!isTransient || i === attempts - 1) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 900 * (i + 1)));
+    }
+  }
+  throw lastErr;
 }
 
 function normalizeAudioMimeType(rawMime: string): string {
@@ -102,10 +121,12 @@ export async function transcribeAndTranslateAudio(params: {
     '4. If the audio is silent or contains no intelligible speech, output exactly: [NO_SPEECH].',
   ].join('\n');
 
-  const transcribeResponse = await ai.models.generateContent({
-    model: 'gemini-3.5-transcribe',
-    contents: { parts: [audioPart, { text: transcribePrompt }] },
-  });
+  const transcribeResponse = await callWithRetry(() =>
+    ai.models.generateContent({
+      model: 'gemini-3.5-transcribe',
+      contents: { parts: [audioPart, { text: transcribePrompt }] },
+    })
+  );
 
   const rawTranscript = (transcribeResponse.text ?? '').trim();
   if (!rawTranscript || rawTranscript === '[NO_SPEECH]') {
@@ -126,9 +147,10 @@ export async function transcribeAndTranslateAudio(params: {
     `\nVerbatim transcript:\n"""\n${rawTranscript}\n"""`,
   ].join('\n');
 
-  const structuredResponse = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: structuringPrompt,
+  const structuredResponse = await callWithRetry(() =>
+    ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: structuringPrompt,
     config: {
       responseMimeType: 'application/json',
       responseSchema: {
@@ -183,7 +205,8 @@ export async function transcribeAndTranslateAudio(params: {
         required: ['segments'],
       },
     },
-  });
+    })
+  );
 
   const parsed = JSON.parse((structuredResponse.text ?? '{"segments":[]}').trim()) as {
     segments?: Array<{
@@ -226,21 +249,23 @@ export async function translateTextSegment(params: {
   targetLanguage: UiLanguage;
 }): Promise<{ detectedLanguage: 'uz' | 'ru' | 'en'; translatedText: string }> {
   const ai = getAiClient();
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: `Detect the primary language ("uz", "ru", or "en") of the following statement and translate it accurately into ${LANGUAGE_LABELS[params.targetLanguage]} while preserving any [tushunarsiz] or [unclear] markers verbatim.\n\nStatement:\n"""\n${params.text}\n"""`,
-    config: {
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          detectedLanguage: { type: Type.STRING },
-          translatedText: { type: Type.STRING },
+  const response = await callWithRetry(() =>
+    ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: `Detect the primary language ("uz", "ru", or "en") of the following statement and translate it accurately into ${LANGUAGE_LABELS[params.targetLanguage]} while preserving any [tushunarsiz] or [unclear] markers verbatim.\n\nStatement:\n"""\n${params.text}\n"""`,
+      config: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            detectedLanguage: { type: Type.STRING },
+            translatedText: { type: Type.STRING },
+          },
+          required: ['detectedLanguage', 'translatedText'],
         },
-        required: ['detectedLanguage', 'translatedText'],
       },
-    },
-  });
+    })
+  );
 
   const parsed = JSON.parse((response.text ?? '{}').trim()) as {
     detectedLanguage?: string;
@@ -275,9 +300,10 @@ export async function analyzeInterrogationTranscript(params: {
     `Transcript JSON:\n${JSON.stringify(transcriptLines)}`,
   ].join('\n\n');
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: prompt,
+  const response = await callWithRetry(() =>
+    ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: prompt,
     config: {
       responseMimeType: 'application/json',
       responseSchema: {
@@ -365,7 +391,8 @@ export async function analyzeInterrogationTranscript(params: {
         required: ['repetitions', 'contradictions', 'recommendedQuestions', 'timeline', 'entities'],
       },
     },
-  });
+    })
+  );
 
   const parsed = JSON.parse((response.text ?? '{}').trim()) as Omit<
     AiAnalysisResult,
@@ -394,3 +421,85 @@ export async function analyzeInterrogationTranscript(params: {
     },
   };
 }
+
+export async function generateLiveInterrogationAdvice(params: {
+  utterances: Utterance[];
+  subjectName: string;
+  subjectRole: string;
+  analysisLanguage: UiLanguage;
+}): Promise<LiveAdviceResult> {
+  const ai = getAiClient();
+
+  const recentUtterances = params.utterances.slice(-24).map((u) => ({
+    speaker: u.speaker,
+    timestamp: u.timestampLabel,
+    originalText: u.originalText,
+    translatedText: u.translatedText,
+  }));
+
+  const prompt = [
+    `You are a real-time co-pilot advising an investigator DURING an ongoing live interrogation.`,
+    `Subject: ${params.subjectName} (${params.subjectRole}).`,
+    `Output EVERYTHING strictly in: ${LANGUAGE_LABELS[params.analysisLanguage]}.`,
+    `Task:`,
+    `1. Give a brief 1-sentence "focusSummary" of the most important point or gap in the latest answers.`,
+    `2. Provide 2 to 4 concrete, ready-to-ask follow-up questions in "suggestions" so the investigator can immediately ask them right now during the interrogation ("Shunday deb so‘rab ko‘ring").`,
+    `Rules: Never accuse someone of lying based on tone/emotion. Focus on clarifying dates, times, locations, witnesses, inconsistencies, or missing factual details. Keep each question natural, polite/official, and direct.`,
+    `Recent transcript JSON:\n${JSON.stringify(recentUtterances)}`,
+  ].join('\n\n');
+
+  const response = await callWithRetry(() =>
+    ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: prompt,
+      config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            focusSummary: { type: Type.STRING },
+            suggestions: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  question: { type: Type.STRING },
+                  reason: { type: Type.STRING },
+                  priority: { type: Type.STRING, description: '"high" or "normal"' },
+                },
+                required: ['question', 'reason', 'priority'],
+              },
+            },
+          },
+          required: ['focusSummary', 'suggestions'],
+        },
+      },
+    })
+  );
+
+  const parsed = JSON.parse((response.text ?? '{}').trim()) as {
+    focusSummary?: string;
+    suggestions?: Array<{
+      question?: string;
+      reason?: string;
+      priority?: string;
+    }>;
+  };
+
+  return {
+    updatedAt: new Date().toISOString(),
+    language: params.analysisLanguage,
+    focusSummary: (parsed.focusSummary ?? '').trim(),
+    suggestions: (parsed.suggestions ?? [])
+      .filter((s) => s.question && s.question.trim().length > 0)
+      .slice(0, 4)
+      .map((s, idx) => ({
+        id: `adv-${Date.now()}-${idx + 1}`,
+        question: s.question!.trim(),
+        reason: (s.reason ?? '').trim(),
+        priority: s.priority === 'high' ? 'high' : 'normal',
+      })),
+  };
+}
+

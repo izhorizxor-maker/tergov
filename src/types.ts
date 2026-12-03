@@ -173,6 +173,20 @@ export interface SubjectProfile {
   additionalNotes?: string;
 }
 
+export interface LiveAdviceItem {
+  id: string;
+  question: string;
+  reason: string;
+  priority: 'high' | 'normal';
+}
+
+export interface LiveAdviceResult {
+  updatedAt: string;
+  language: UiLanguage;
+  focusSummary: string;
+  suggestions: LiveAdviceItem[];
+}
+
 export interface InterrogationCase {
   id: string;
   caseNumber: string;
@@ -197,6 +211,7 @@ export interface InterrogationCase {
   utterances: Utterance[];
   audioRecords: AudioRecord[];
   analysis: AiAnalysisResult | null;
+  liveAdvice?: LiveAdviceResult | null;
   protocol: ProtocolDocument;
   createdAt: string;
   updatedAt: string;

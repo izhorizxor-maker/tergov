@@ -15,9 +15,11 @@ import {
   verifyTotpCode,
 } from './server/crypto.ts';
 import { generateProtocolDocx } from './server/docxExport.ts';
+import { generateProtocolPdf } from './server/pdfExport.ts';
 import {
   analyzeInterrogationTranscript,
   formatSecondsToTimestamp,
+  generateLiveInterrogationAdvice,
   transcribeAndTranslateAudio,
   translateTextSegment,
 } from './server/gemini.ts';
@@ -1164,6 +1166,51 @@ async function startServer(): Promise<void> {
     }
   });
 
+  // Live AI follow-up advice during ongoing interrogation recording
+  app.post('/api/interrogations/:id/live-advice', authMiddleware, async (req: AuthedRequest, res) => {
+    const lang = getReqLang(req);
+    const m = SERVER_MESSAGES[lang];
+    try {
+      const db = loadDb();
+      const item = db.interrogations.find((c) => c.id === req.params.id);
+      if (!item) {
+        res.status(404).json({ error: m.caseNotFound });
+        return;
+      }
+      if (!canAccessCase(req.user!, item, db.settings.allowAdminCaseAccess)) {
+        res.status(403).json({ error: m.accessDenied });
+        return;
+      }
+      if (item.utterances.length === 0) {
+        res.json({ liveAdvice: null, interrogation: item });
+        return;
+      }
+
+      const { analysisLanguage } = req.body as { analysisLanguage?: UiLanguage };
+      const targetLang: UiLanguage =
+        analysisLanguage === 'uz' || analysisLanguage === 'ru' || analysisLanguage === 'en'
+          ? analysisLanguage
+          : lang;
+
+      const liveAdvice = await generateLiveInterrogationAdvice({
+        utterances: item.utterances,
+        subjectName: item.subjectFullName,
+        subjectRole: m.roles[item.subjectRole] ?? item.subjectRole,
+        analysisLanguage: targetLang,
+      });
+
+      item.liveAdvice = liveAdvice;
+      item.updatedAt = new Date().toISOString();
+      saveDb(db);
+
+      res.json({ liveAdvice, interrogation: item });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : m.analysisFailed;
+      appendTechnicalError('POST /api/interrogations/:id/live-advice', message, req.user?.id);
+      res.status(502).json({ error: message });
+    }
+  });
+
   // Update Protocol Document & record revision history
   app.patch('/api/interrogations/:id/protocol', authMiddleware, (req: AuthedRequest, res) => {
     const m = SERVER_MESSAGES[getReqLang(req)];
@@ -1296,6 +1343,50 @@ async function startServer(): Promise<void> {
     } catch (err) {
       const message = err instanceof Error ? err.message : m.docxFailed;
       appendTechnicalError('GET /api/interrogations/:id/export/docx', message, req.user?.id);
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Download genuine PDF Protocol Document
+  app.get('/api/interrogations/:id/export/pdf', authMiddleware, async (req: AuthedRequest, res) => {
+    const m = SERVER_MESSAGES[getReqLang(req)];
+    try {
+      const db = loadDb();
+      const item = db.interrogations.find((c) => c.id === req.params.id);
+      if (!item) {
+        res.status(404).json({ error: m.caseNotFound });
+        return;
+      }
+      if (!canAccessCase(req.user!, item, db.settings.allowAdminCaseAccess)) {
+        res.status(403).json({ error: m.accessDenied });
+        return;
+      }
+      if (!req.user!.permissions.canExportDocuments && req.user!.role !== 'admin') {
+        res.status(403).json({ error: m.exportPermissionDenied });
+        return;
+      }
+
+      const qLang = String(req.query.lang || 'uz');
+      const lang: UiLanguage = qLang === 'ru' || qLang === 'en' ? qLang : 'uz';
+      const buffer = await generateProtocolPdf(item, lang);
+      const safeName = item.caseNumber.replace(/[^a-zA-Z0-9_-]/g, '_') || item.id;
+
+      appendAuditLog({
+        userId: req.user!.id,
+        username: req.user!.username,
+        userRole: req.user!.role,
+        action: 'EXPORT_PDF',
+        targetType: 'document',
+        targetId: item.id,
+        detail: `Exported PDF protocol (${lang})`,
+      });
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="Protocol_${safeName}.pdf"`);
+      res.send(buffer);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : m.pdfFailed;
+      appendTechnicalError('GET /api/interrogations/:id/export/pdf', message, req.user?.id);
       res.status(500).json({ error: message });
     }
   });

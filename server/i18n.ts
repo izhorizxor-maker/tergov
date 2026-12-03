@@ -55,6 +55,7 @@ export interface ServerMessages {
   protocolUpdatedNote: string;
   exportPermissionDenied: string;
   docxFailed: string;
+  pdfFailed: string;
   usernameExists: string;
   passwordAlreadyUsed: string;
   registerRequired: string;
@@ -115,6 +116,7 @@ export const SERVER_MESSAGES: Record<UiLanguage, ServerMessages> = {
     protocolUpdatedNote: 'Bayonnoma maydonlari yangilandi',
     exportPermissionDenied: 'Hujjat eksport qilish huquqi berilmagan.',
     docxFailed: 'Word (.docx) hujjatini yaratib bo‘lmadi.',
+    pdfFailed: 'PDF hujjatini yaratib bo‘lmadi.',
     usernameExists: 'Bunday login allaqachon mavjud.',
     passwordAlreadyUsed:
       'Bu parol boshqa xodim tomonidan band qilingan. Har bir xodim o‘z noyob parolini kiritishi shart.',
@@ -174,6 +176,7 @@ export const SERVER_MESSAGES: Record<UiLanguage, ServerMessages> = {
     protocolUpdatedNote: 'Поля протокола обновлены',
     exportPermissionDenied: 'Нет прав на экспорт документов.',
     docxFailed: 'Не удалось сформировать документ Word (.docx).',
+    pdfFailed: 'Не удалось сформировать документ PDF.',
     usernameExists: 'Такой логин уже существует.',
     passwordAlreadyUsed:
       'Этот пароль уже используется другим сотрудником. Каждый сотрудник должен задать уникальный пароль.',
@@ -233,6 +236,7 @@ export const SERVER_MESSAGES: Record<UiLanguage, ServerMessages> = {
     protocolUpdatedNote: 'Protocol fields updated',
     exportPermissionDenied: 'Document export permission denied.',
     docxFailed: 'DOCX generation failed.',
+    pdfFailed: 'PDF generation failed.',
     usernameExists: 'Username already exists.',
     passwordAlreadyUsed:
       'This password is already used by another employee. Every employee must set a unique password.',

@@ -197,6 +197,12 @@ export interface TranslationDict {
     sendStatementBtn: string;
     transcribingStatus: string;
     analyzingStatus: string;
+    liveAdviceTitle: string;
+    liveAdviceAskLabel: string;
+    liveAdviceUpdating: string;
+    liveAdviceEmpty: string;
+    convertPdfBtn: string;
+    convertingPdf: string;
     tabs: {
       transcript: string;
       analysis: string;
@@ -280,6 +286,8 @@ export interface TranslationDict {
     subheading: string;
     selectCase: string;
     downloadDocx: string;
+    downloadPdf: string;
+    downloadingPdf: string;
     printPdf: string;
     saveDraftBtn: string;
     approveBtn: string;
@@ -383,6 +391,7 @@ export interface TranslationDict {
     streamAudioFailed: string;
     updateProtocolFailed: string;
     docxExportFailed: string;
+    pdfExportFailed: string;
     twoFaSetupFailed: string;
     invalidCode: string;
     disableTwoFaFailed: string;
@@ -533,7 +542,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       newCaseTitle: 'Yangi so‘roq yaratish',
       newCaseSubtitle: 'Quyidagi 3 bosqichni to‘ldiring va so‘roq studiyasini oching',
       formSteps: {
-        caseInfo: '1. Ish va joy ma’lumotlari',
+        caseInfo: '1. Ish ma’lumotlari',
         subjectInfo: '2. So‘roq qilinayotgan shaxs ma’lumotlari',
         languageInfo: '3. Nutq va tarjima tillari',
       },
@@ -603,6 +612,13 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       sendStatementBtn: 'Kiritish va tarjima qilish',
       transcribingStatus: 'Audio matnga aylantirilmoqda va tarjima qilinmoqda...',
       analyzingStatus: 'Sun’iy intellekt tahlil qilmoqda...',
+      liveAdviceTitle: 'AI jonli maslahatchi',
+      liveAdviceAskLabel: 'Shunday deb so‘rab ko‘ring:',
+      liveAdviceUpdating: 'Savol-javoblar tahlil qilinmoqda...',
+      liveAdviceEmpty:
+        'Ovoz yozilishi bilan AI savol-javoblarni avtomatik tahlil qilib, shu yerda qo‘shimcha savollar taklif qiladi.',
+      convertPdfBtn: 'PDF ga aylantirish',
+      convertingPdf: 'PDF yaratilmoqda...',
       tabs: {
         transcript: 'Transkripsiya va tarjima',
         analysis: 'AI tahlil va savollar',
@@ -691,7 +707,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       subheading: 'Avtomatik shakllantirilgan protsessual bayonnoma loyihalarini tahrirlash, chop etish va yuklab olish',
       selectCase: 'So‘roqni tanlang',
       downloadDocx: 'Word (.docx) yuklab olish',
-      printPdf: 'PDF / Chop etish',
+      downloadPdf: 'PDF (.pdf) yuklab olish',
+      downloadingPdf: 'PDF tayyorlanmoqda...',
+      printPdf: 'Chop etish',
       saveDraftBtn: 'O‘zgarishlarni saqlash',
       approveBtn: 'Bayonnomani tasdiqlash',
       reopenDraftBtn: 'Loyihaga qaytarish',
@@ -778,6 +796,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
         UPDATE_PROTOCOL: 'Bayonnoma yangilandi',
         APPROVE_PROTOCOL: 'Bayonnoma tasdiqlandi',
         EXPORT_DOCX: 'Word hujjat yuklandi',
+        EXPORT_PDF: 'PDF bayonnoma yuklandi',
         ADMIN_CREATE_USER: 'Foydalanuvchi yaratildi',
         ADMIN_UPDATE_USER: 'Foydalanuvchi yangilandi',
         ADMIN_UPDATE_SETTINGS: 'Sozlamalar yangilandi',
@@ -817,6 +836,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       streamAudioFailed: 'Audioyozuvni ijro etib bo‘lmadi.',
       updateProtocolFailed: 'Bayonnomani yangilab bo‘lmadi.',
       docxExportFailed: 'Word (.docx) hujjatini yuklab bo‘lmadi.',
+      pdfExportFailed: 'PDF hujjatini yaratib bo‘lmadi.',
       twoFaSetupFailed: '2FA sozlashda xatolik yuz berdi.',
       invalidCode: 'Tasdiqlash kodi noto‘g‘ri.',
       disableTwoFaFailed: '2FA ni o‘chirib bo‘lmadi.',
@@ -965,7 +985,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       newCaseTitle: 'Создание нового допроса',
       newCaseSubtitle: 'Заполните 3 простых блока, чтобы открыть студию записи',
       formSteps: {
-        caseInfo: '1. Данные дела и места',
+        caseInfo: '1. Данные дела',
         subjectInfo: '2. Данные допрашиваемого лица',
         languageInfo: '3. Языки речи и перевода',
       },
@@ -1035,6 +1055,13 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       sendStatementBtn: 'Добавить и перевести',
       transcribingStatus: 'Выполняется транскрипция и перевод аудио...',
       analyzingStatus: 'Искусственный интеллект анализирует стенограмму...',
+      liveAdviceTitle: 'AI-советник в реальном времени',
+      liveAdviceAskLabel: 'Попробуйте спросить так:',
+      liveAdviceUpdating: 'Анализ вопросов и ответов...',
+      liveAdviceEmpty:
+        'Во время записи голоса ИИ автоматически анализирует диалог и подсказывает следующие вопросы.',
+      convertPdfBtn: 'Преобразовать в PDF',
+      convertingPdf: 'Создание PDF...',
       tabs: {
         transcript: 'Транскрипция и перевод',
         analysis: 'AI-анализ и вопросы',
@@ -1123,7 +1150,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       subheading: 'Редактирование, печать и выгрузка проектов процессуальных протоколов',
       selectCase: 'Выберите допрос',
       downloadDocx: 'Скачать Word (.docx)',
-      printPdf: 'PDF / Печать',
+      downloadPdf: 'Скачать PDF (.pdf)',
+      downloadingPdf: 'Подготовка PDF...',
+      printPdf: 'Печать',
       saveDraftBtn: 'Сохранить изменения',
       approveBtn: 'Утвердить протокол',
       reopenDraftBtn: 'Вернуть в проект',
@@ -1210,6 +1239,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
         UPDATE_PROTOCOL: 'Протокол обновлён',
         APPROVE_PROTOCOL: 'Протокол утверждён',
         EXPORT_DOCX: 'Экспорт Word (.docx)',
+        EXPORT_PDF: 'Экспорт PDF',
         ADMIN_CREATE_USER: 'Создан пользователь',
         ADMIN_UPDATE_USER: 'Пользователь обновлён',
         ADMIN_UPDATE_SETTINGS: 'Настройки обновлены',
@@ -1249,6 +1279,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       streamAudioFailed: 'Не удалось воспроизвести аудиозапись.',
       updateProtocolFailed: 'Не удалось обновить протокол.',
       docxExportFailed: 'Не удалось выгрузить документ Word (.docx).',
+      pdfExportFailed: 'Не удалось сформировать PDF-документ.',
       twoFaSetupFailed: 'Ошибка настройки 2FA.',
       invalidCode: 'Неверный код подтверждения.',
       disableTwoFaFailed: 'Не удалось отключить 2FA.',
@@ -1397,7 +1428,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       newCaseTitle: 'Create New Interrogation',
       newCaseSubtitle: 'Complete the 3 sections below to open the recording studio',
       formSteps: {
-        caseInfo: '1. Case & Location Details',
+        caseInfo: '1. Case Details',
         subjectInfo: '2. Questioned Person Details',
         languageInfo: '3. Speech & Translation Languages',
       },
@@ -1467,6 +1498,13 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       sendStatementBtn: 'Add & Translate',
       transcribingStatus: 'Transcribing audio and translating segments...',
       analyzingStatus: 'Running AI contradiction & timeline analysis...',
+      liveAdviceTitle: 'Live AI Advisor',
+      liveAdviceAskLabel: 'Try asking this:',
+      liveAdviceUpdating: 'Analyzing Q&A...',
+      liveAdviceEmpty:
+        'As audio is recorded, AI analyzes the Q&A automatically and suggests follow-up questions here.',
+      convertPdfBtn: 'Convert to PDF',
+      convertingPdf: 'Generating PDF...',
       tabs: {
         transcript: 'Transcript & Translation',
         analysis: 'AI Analysis & Questions',
@@ -1555,7 +1593,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       subheading: 'Edit, verify, print to PDF, and download official Microsoft Word (.docx) protocol drafts',
       selectCase: 'Select Interrogation',
       downloadDocx: 'Download Word (.docx)',
-      printPdf: 'Print / Save PDF',
+      downloadPdf: 'Download PDF (.pdf)',
+      downloadingPdf: 'Generating PDF...',
+      printPdf: 'Print',
       saveDraftBtn: 'Save Changes',
       approveBtn: 'Approve Protocol',
       reopenDraftBtn: 'Return to Draft',
@@ -1642,6 +1682,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
         UPDATE_PROTOCOL: 'Updated Protocol',
         APPROVE_PROTOCOL: 'Approved Protocol',
         EXPORT_DOCX: 'Exported DOCX',
+        EXPORT_PDF: 'Exported PDF',
         ADMIN_CREATE_USER: 'Created User',
         ADMIN_UPDATE_USER: 'Updated User',
         ADMIN_UPDATE_SETTINGS: 'Updated Settings',
@@ -1681,6 +1722,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationDict> = {
       streamAudioFailed: 'Unable to stream audio.',
       updateProtocolFailed: 'Failed to update protocol.',
       docxExportFailed: 'DOCX export failed.',
+      pdfExportFailed: 'PDF export failed.',
       twoFaSetupFailed: '2FA setup failed.',
       invalidCode: 'Invalid code.',
       disableTwoFaFailed: 'Cannot disable 2FA.',
@@ -1802,6 +1844,14 @@ export function localizeAuditDetail(detail: string, lang: UiLanguage): string {
     const targetName = TRANSLATIONS[lang].studio.shortLangs[m[1] as UiLanguage] ?? m[1];
     if (lang === 'uz') return `Word (.docx) bayonnoma yuklandi (${targetName})`;
     if (lang === 'ru') return `Выгружен протокол Word (.docx) (${targetName})`;
+    return detail;
+  }
+
+  m = detail.match(/^Exported PDF protocol \((\w+)\)$/);
+  if (m) {
+    const targetName = TRANSLATIONS[lang].studio.shortLangs[m[1] as UiLanguage] ?? m[1];
+    if (lang === 'uz') return `PDF bayonnoma yuklandi (${targetName})`;
+    if (lang === 'ru') return `Выгружен PDF-протокол (${targetName})`;
     return detail;
   }
 

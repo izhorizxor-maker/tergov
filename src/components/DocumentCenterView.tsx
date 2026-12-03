@@ -35,6 +35,7 @@ export const DocumentCenterView: React.FC<DocumentCenterViewProps> = ({
   const [editNote, setEditNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -112,6 +113,29 @@ export const DocumentCenterView: React.FC<DocumentCenterViewProps> = ({
     }
   };
 
+  const handleDownloadPdf = async () => {
+    setError(null);
+    setDownloadingPdf(true);
+    try {
+      const blob = await fetchAuthorizedBlob(
+        `/api/interrogations/${activeCase.id}/export/pdf?lang=${uiLang}`
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const safeName = activeCase.caseNumber.replace(/[^a-zA-Z0-9_-]/g, '_') || activeCase.id;
+      link.download = `Protocol_${safeName}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.errors.pdfExportFailed);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
   const handlePrintPdf = () => {
     window.print();
   };
@@ -151,6 +175,16 @@ export const DocumentCenterView: React.FC<DocumentCenterViewProps> = ({
           >
             <Download className="w-3.5 h-3.5" />
             <span>{t.documents.downloadDocx}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={downloadingPdf}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>{downloadingPdf ? t.documents.downloadingPdf : t.documents.downloadPdf}</span>
           </button>
 
           <button

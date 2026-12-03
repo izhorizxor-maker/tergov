@@ -3,6 +3,7 @@ import {
   AuditLogEntry,
   Department,
   InterrogationCase,
+  LiveAdviceResult,
   PublicUser,
   SpeakerRole,
   SpeechLanguage,
@@ -177,7 +178,7 @@ export async function getInterrogation(id: string): Promise<{ interrogation: Int
 export async function createInterrogation(payload: {
   caseNumber: string;
   investigativeBody?: string;
-  location: string;
+  location?: string;
   subjectFullName: string;
   subjectRole: SubjectRole;
   subjectPhone?: string;
@@ -269,6 +270,16 @@ export async function analyzeInterrogation(
   analysisLanguage: UiLanguage
 ): Promise<{ analysis: AiAnalysisResult; interrogation: InterrogationCase }> {
   return apiFetch(`/api/interrogations/${id}/analyze`, {
+    method: 'POST',
+    body: JSON.stringify({ analysisLanguage }),
+  });
+}
+
+export async function fetchLiveAdvice(
+  id: string,
+  analysisLanguage: UiLanguage
+): Promise<{ liveAdvice: LiveAdviceResult | null; interrogation: InterrogationCase }> {
+  return apiFetch(`/api/interrogations/${id}/live-advice`, {
     method: 'POST',
     body: JSON.stringify({ analysisLanguage }),
   });
